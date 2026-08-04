@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->enum("type", ["ing", "rev", "tran"])->default("");
+            $table->enum("type", ["income", "revenue", "transaction"])->default("");
             $table->foreignId("created_by_user_id")
                 ->constrained("users")
                 ->cascadeOnUpdate()

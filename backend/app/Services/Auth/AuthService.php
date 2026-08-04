@@ -19,9 +19,9 @@ class AuthService extends Service implements IAuthService
         if ($user && Hash::check($password, $user->password)) {
             //$user->tokens()->delete();
             $token = $user->createToken("login-token")->plainTextToken;
-            return $this->goResponse(true, "User found successfully.", ["user" => $user, "token" => $token], 200);
+            return $this->goResponse(true, "User logged successfully.", ["user" => $user, "token" => $token], 200);
         }
-        return $this->goResponse(false, "User not found.", [], 404);
+        return $this->goResponse(false, "Wrong credentials.", [], 404);
     }
 
     public function get(string $username)

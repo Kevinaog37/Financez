@@ -19,4 +19,8 @@ class AuthController extends Controller
         $response = $this->authService->login($username, $password);
         return $response;
     }
+
+    public function logout(Request $request){
+        //$response = $this->authService->logout($request);
+    }
 }

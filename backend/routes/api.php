@@ -14,8 +14,7 @@ Route::get("/", function () {
 
 //Auth routes
 Route::post('/login', [AuthController::class, 'login']);
-Route::post('/logout', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/logout', [AuthController::class, 'logout']);
 
 //Users routes
 Route::get("/users", [UserController::Class, "index"])->middleware('auth:sanctum');
