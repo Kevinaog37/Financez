@@ -1,3 +1,116 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+//  import { API_URL } from '@/config'
+import { useUserStore } from '@/app/stores/userStore'
+import router from '@/app/router'
+import Swal from 'sweetalert2'
+
+window.onerror = function (msg, url, line) {
+  document.body.innerHTML += `<p>${msg} (${line})</p>`
+}
+//Pinia properties
+const store = useUserStore()
+
+//Father properties
+const type = defineModel('type')
+
+//Properties
+//const router = useRouter()
+const loginForm = ref({ username: 'kevinaog', password: '37' })
+const loading = ref(false)
+
+function toggletype() {
+  type.value = 2
+}
+//Functions
+async function login() {
+  loading.value = true
+
+  try {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(loginForm.value),
+    })
+
+    const result = await response.json()
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Error al iniciar sesión')
+    }
+
+    store.$patch({
+      token: result.data.token,
+      user: result.data.user,
+      isAuthenticated: true,
+    })
+
+    await router.push('/dashboard')
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Error interno del servidor'
+
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: message,
+    })
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="container">
+    <div class="login-card mb-5">
+      <div class="login-card-header p-4 mb-4">
+        <h1 class="m-0 text-center">Finances</h1>
+        <h6 class="m-0 text-center">Take the control</h6>
+      </div>
+      <div class="login-card-body">
+        <form @submit.prevent="login" class="all-center dir-column mb-3">
+          <div class="mb-3 w-75">
+            <input
+              class="input-custom"
+              type="text"
+              v-model="loginForm.username"
+              name="username"
+              placeholder="Username"
+            />
+          </div>
+
+          <div class="mb-3 w-75">
+            <input
+              class="input-custom"
+              v-model="loginForm.password"
+              type="password"
+              name="password"
+              placeholder="Password"
+            />
+          </div>
+          <div class="w-75">
+            <button type="submit" class="btn btn-primary form-control" :disabled="loading">
+              <div v-if="!loading">Login</div>
+              <div v-if="loading" class="spinner-border text-light m-0 p-0" role="status">
+                <span class="sr-only"></span>
+              </div>
+            </button>
+          </div>
+        </form>
+        <div class="text-center fs-6">
+          <span>Don't you have an account?</span>
+          &nbsp;
+          <a href="#" @click="toggletype" class="pointe">Register</a>
+        </div>
+      </div>
+      <div class="login-card-body py-3">
+        <div class="powered-text">By Softvin</div>
+      </div>
+    </div>
+  </div>
+</template>
 <style>
 .container {
   display: flex;
@@ -5,16 +118,6 @@
   align-items: center;
   width: 100dvw;
   height: 100dvh;
-}
-
-.all-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.dir-column {
-  flex-direction: column;
 }
 
 .login-card {
@@ -28,16 +131,6 @@
   background-color: #0080ff;
   color: white;
   border-radius: 0.75rem 0.75rem 0 0;
-}
-
-.btn-custom {
-  border: 1px solid #0080ff;
-  border-radius: 0.25rem;
-  padding-top: 0.5rem;
-  padding-left: 0.75rem;
-  padding-bottom: 0.5rem;
-  outline: none;
-  width: 100%;
 }
 
 .powered-text {
@@ -69,34 +162,3 @@
 @media (max-width: 1399.98px) {
 }
 </style>
-
-<template>
-  <div class="container">
-    <div class="login-card mb-5">
-      <div class="login-card-header p-4 mb-4">
-        <h1 class="m-0 text-center">Finances</h1>
-        <h6 class="m-0 text-center">Take the control</h6>
-      </div>
-      <div class="login-card-body">
-        <form method="POST" action="/dashboard" class="all-center dir-column">
-          <div class="mb-3 w-75">
-            <input class="btn-custom" type="text" name="username" placeholder="Username" />
-          </div>
-
-          <div class="mb-3 w-75">
-            <input class="btn-custom" type="password" name="password" placeholder="Password" />
-          </div>
-
-          <div class="w-75">
-            <button type="submit" class="btn btn-primary form-control">Login</button>
-          </div>
-        </form>
-      </div>
-      <div class="login-card-body py-3">
-        <div class="powered-text">By Softvin</div>
-      </div>
-    </div>
-  </div>
-</template>
-
-<script lang="ts"></script>

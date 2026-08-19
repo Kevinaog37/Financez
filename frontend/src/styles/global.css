@@ -1,4 +1,100 @@
+* {
+  font-size: 12.5px;
+}
+
+body {
+  position: relative;
+}
+
 .all-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.input-custom {
+  border: 1px solid #0080ff;
+  border-radius: 0.25rem;
+  padding-top: 0.5rem;
+  padding-left: 0.75rem;
+  padding-bottom: 0.5rem;
+  outline: none;
+  width: 100%;
+}
+
+.dir-column {
+  flex-direction: column;
+}
+
+.green-one {
+  color: green;
+  background-color: rgb(231, 255, 236);
+}
+
+.red-one {
+  color: red;
+  background-color: rgb(255, 231, 231);
+}
+
+.gray-one {
+  color: blue;
+  background-color: rgb(224, 224, 255);
+}
+button {
+  border: none;
+}
+button.gray-one,
+button.red-one,
+button.green-one {
+  padding: 0.75rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  border-radius: 1.5rem;
+}
+
+/* INPUT CUSTOM*/
+.input-custom-body {
+  width: 100%;
+  border-radius: 1rem;
+  background-color: white;
+  box-shadow: 0 0 2rem rgb(232, 232, 232);
+}
+
+.input-custom-body-item {
+  display: flex;
+  padding: 0.6rem 0.75rem;
+  border-bottom: solid 1px rgb(245, 245, 245);
+  width: 100%;
+}
+
+.input-custom-body-item-description {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.input-custom-body-item-amount {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  text-align: right;
+}
+
+.input-custom-body-item-amount input {
+  border: none;
+  height: 5.5dvh;
+  outline: none;
+}
+
+.input-custom-body-item-current {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.input-custom-body-item-drop {
   display: flex;
   justify-content: center;
   align-items: center;

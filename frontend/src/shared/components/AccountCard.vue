@@ -3,7 +3,7 @@
   box-shadow: 0 0 10px rgb(167, 167, 167);
   margin-left: 0.5rem;
   padding: 0.5rem 1.5rem 0.5rem 1.5rem;
-  border-radius: 10px;
+  border-radius: 0.75rem;
   background-color: white;
   display: flex;
   justify-content: center;

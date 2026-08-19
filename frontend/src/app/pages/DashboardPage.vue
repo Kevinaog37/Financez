@@ -6,19 +6,21 @@ import AccountTable from '@/shared/components/mobile/AccountTable.vue'
 </script>
 
 <template>
-  <div class="headerBar-container mb-3"><HeaderBar></HeaderBar></div>
-  <div class="all-center">
-    <div class="balance-card py-3 px-3">
-      <div class="balance-text">Saldo total</div>
-      <div class="balance-text-bold py-1">$24,560.50</div>
-      <div class="balance-text">En todas tus cuentas</div>
+  <div class="body-content">
+    <div class="headerBar-container"><HeaderBar></HeaderBar></div>
+    <div class="all-center">
+      <div class="balance-card py-3 px-3">
+        <div class="balance-text">Saldo total</div>
+        <div class="balance-text-bold py-1">$24,560.50</div>
+        <div class="balance-text">En todas tus cuentas</div>
+      </div>
     </div>
+    <div class="pt-3 all-center">
+      <AccountTable></AccountTable>
+    </div>
+    <div></div>
+    <NavbarMenu></NavbarMenu>
   </div>
-  <div class="pt-3 all-center">
-    <AccountTable></AccountTable>
-  </div>
-  <div></div>
-  <NavbarMenu></NavbarMenu>
 </template>
 
 <style>
@@ -29,6 +31,14 @@ import AccountTable from '@/shared/components/mobile/AccountTable.vue'
 * {
   font-family: inter;
 }
+
+.body-content {
+  height: 100dvh;
+  width: 100dvw;
+  background-color: rgb(248, 248, 248);
+  position: relative;
+}
+
 .headerBar-container {
   height: fit-content;
 }
@@ -44,20 +54,9 @@ import AccountTable from '@/shared/components/mobile/AccountTable.vue'
   /* #3f4ca0; #1f2a71;*/
 }
 
-/*.balance-card::after {
-  content: '';
-  border-radius: 50%;
-  width: 5rem;
-  height: 5rem;
-  background-color: #142281;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-}*/
-
 .balance-text {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.487);
+  color: rgb(255, 255, 255);
 }
 
 .balance-text-bold {
