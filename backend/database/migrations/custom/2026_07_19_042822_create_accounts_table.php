@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('logo');
-            $table->enum('status',[1,2])->default(1);
+            $table->char('currency', 3)->default('COP');
+            $table->enum('status', ['active', 'archived'])->default('active');
             $table->timestamps();
         });
     }

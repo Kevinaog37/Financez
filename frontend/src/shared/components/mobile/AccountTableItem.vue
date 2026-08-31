@@ -1,3 +1,17 @@
+<script setup lang="ts">
+import type { Account } from '@/app/services/accounts'
+
+defineProps<{ account: Account }>()
+
+function formatBalance(account: Account): string {
+  return new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: account.currency,
+    maximumFractionDigits: 2,
+  }).format(Number(account.balance))
+}
+</script>
+
 <template>
   <div class="accountTable-body-item">
     <div class="accountTable-body-item-logo">
@@ -6,12 +20,12 @@
       </div>
     </div>
     <div class="accountTable-body-item-description">
-      <div class="fw-semibold">Cuenta principal</div>
-      <div>**** 1234</div>
+      <div class="fw-semibold">{{ account.name }}</div>
+      <div class="text-capitalize">{{ account.role }}</div>
     </div>
     <div class="accountTable-body-item-amount">
-      <div class="fw-semibold">$12,650.00</div>
-      <div>COP</div>
+      <div class="fw-semibold">{{ formatBalance(account) }}</div>
+      <div>{{ account.currency }}</div>
     </div>
   </div>
 </template>

@@ -3,11 +3,11 @@ import { ref } from 'vue'
 
 interface User {
   id: number
-  name: String
-  lastanme: String
-  username: String
-  email: String
-  birthdate: Date
+  name: string
+  lastname: string
+  username: string
+  email?: string
+  birthdate: string
 }
 
 export const useUserStore = defineStore(
@@ -15,7 +15,7 @@ export const useUserStore = defineStore(
   () => {
     const token = ref<string | null>(null)
     const user = ref<User | null>(null)
-    const isAuthenticated = ref<Boolean>(false)
+    const isAuthenticated = ref(false)
 
     return { token, user, isAuthenticated }
   },

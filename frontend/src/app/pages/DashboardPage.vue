@@ -1,8 +1,20 @@
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
+import { useAccountStore } from '@/app/stores/accountStore'
 //import AccountCard from '@/shared/components/AccountCard.vue'
 import NavbarMenu from '@/shared/components/mobile/NavbarMenu.vue'
 import HeaderBar from '@/shared/components/HeaderBar.vue'
 import AccountTable from '@/shared/components/mobile/AccountTable.vue'
+
+const { totalBalance } = storeToRefs(useAccountStore())
+
+function formatTotal(value: number): string {
+  return new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    maximumFractionDigits: 2,
+  }).format(value)
+}
 </script>
 
 <template>
@@ -11,12 +23,12 @@ import AccountTable from '@/shared/components/mobile/AccountTable.vue'
     <div class="all-center">
       <div class="balance-card py-3 px-3">
         <div class="balance-text">Saldo total</div>
-        <div class="balance-text-bold py-1">$24,560.50</div>
+        <div class="balance-text-bold py-1">{{ formatTotal(totalBalance) }}</div>
         <div class="balance-text">En todas tus cuentas</div>
       </div>
     </div>
     <div class="pt-3 all-center">
-      <AccountTable></AccountTable>
+      <AccountTable />
     </div>
     <div></div>
     <NavbarMenu></NavbarMenu>

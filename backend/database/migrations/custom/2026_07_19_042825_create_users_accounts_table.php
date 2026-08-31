@@ -23,7 +23,9 @@ return new class extends Migration
             ->cascadeOnDelete()
             ->cascadeOnUpdate();
 
+            $table->enum('role', ['owner', 'editor', 'viewer'])->default('owner');
             $table->unique(["user_id","account_id"]);
+            $table->timestamps();
         });
     }
 

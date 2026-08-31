@@ -12,12 +12,13 @@ return new class extends Migration {
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->enum("type", ["income", "revenue", "transaction"])->default("");
+            $table->enum('type', ['income', 'expense', 'transfer']);
             $table->foreignId("created_by_user_id")
                 ->constrained("users")
                 ->cascadeOnUpdate()
                 ->cascadeOnDelete();
             $table->string("description")->nullable();
+            $table->date('occurred_on');
             $table->timestamps();
         });
     }

@@ -1,162 +1,138 @@
 <script setup lang="ts">
-import AccountTableItem from '@/shared/components/mobile/AccountTableItem.vue'
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useAccountStore } from '@/app/stores/accountStore'
+import { createIncome } from '@/app/services/transactions'
+import { useDialogStore } from '@/app/stores/dialog'
 
-const transactionForm = ref({
-  type: null,
-  account: null,
-  amount: 0,
+const dialog = useDialogStore()
+const accountStore = useAccountStore()
+const { accounts, loading: loadingAccounts } = storeToRefs(accountStore)
+const form = ref({
+  accountId: '',
+  amount: '',
   description: '',
-  date: null,
-  origin: null,
-  destination: null,
+  occurredOn: new Date().toISOString().slice(0, 10),
 })
+const loading = ref(false)
+const error = ref('')
 
-async function save() {
-  const response = await fetch('/api/transactions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(transactionForm.value),
-  })
+const canSubmit = computed(() => accounts.value.length > 0 && !loading.value)
 
-  const data = await response.json()
-  console.log(data)
+async function submit() {
+  error.value = ''
+  loading.value = true
+
+  try {
+    await createIncome({
+      account_id: Number(form.value.accountId),
+      amount: form.value.amount,
+      description: form.value.description || undefined,
+      occurred_on: form.value.occurredOn,
+    })
+    await accountStore.load()
+    dialog.close()
+  } catch (requestError) {
+    error.value = requestError instanceof Error ? requestError.message : 'No fue posible registrar el ingreso.'
+  } finally {
+    loading.value = false
+  }
 }
+
+onMounted(() => {
+  if (accounts.value.length === 0) {
+    accountStore.load()
+  }
+})
 </script>
+
 <template>
-  <div class="content-container pt-1">
-    <div class="transactionForm-container">
-      <form id="transactionForm" action="#" @submit.prevent="">
-        <div class="transactionForm-body px-3 pt-3">
-          <div class="transactionType-container mb-3">
-            <div class="transactionType-item green-one active">
-              <div>Logo</div>
-              <div>Income</div>
-            </div>
-            <div class="transactionType-item red-one ms-2">
-              <div>Logo</div>
-              <div>Revenue</div>
-            </div>
-            <div class="transactionType-item gray-one ms-2">
-              <div>Logo</div>
-              <div>Transaction</div>
-            </div>
-          </div>
+  <form class="transaction-form px-3 pb-4" @submit.prevent="submit">
+    <h2 class="fs-5 fw-semibold mb-4">Registrar movimiento</h2>
 
-          <div class="fw-semibold">Account</div>
-          <div class="transactionAccount-container mb-3">
-            <AccountTableItem></AccountTableItem>
-          </div>
-
-          <div class="fw-semibold">Amount</div>
-          <div class="input-custom-body mb-3">
-            <div class="input-custom-body-item">
-              <div class="input-custom-body-item-amount w-100">
-                <div>$</div>
-                <div class="w-100">
-                  <input type="text" inputmode="numeric" placeholder="Amount" class="w-100" />
-                </div>
-              </div>
-              <div class="input-custom-body-item-current me-2">COP</div>
-              <div class="input-custom-body-item-drop me-2"><i class="bi bi-chevron-down"></i></div>
-            </div>
-          </div>
-
-          <div class="fw-semibold">Date</div>
-          <div class="input-custom-body mb-3">
-            <div class="input-custom-body-item">
-              <div class="input-custom-body-item-description w-100">
-                <input type="date" placeholder="Date" class="border-0" />
-              </div>
-            </div>
-          </div>
-
-          <div class="fw-semibold">Description</div>
-          <div class="input-custom-body mb-3">
-            <div class="input-custom-body-item">
-              <div class="input-custom-body-item-description w-100">
-                <textarea placeholder="Description" class="border-0"></textarea>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="transactionForm-footer mt-3 mb-5 px-3">
-          <div class="w-100 me-3"><button class="gray-one shadow-sm">Cancel</button></div>
-          <div class="w-100"><button class="green-one shadow-sm" @click="save">Save</button></div>
-        </div>
-      </form>
+    <div class="transaction-types mb-4">
+      <button class="transaction-type transaction-type--active" type="button">Ingreso</button>
+      <button class="transaction-type" type="button" disabled>Egreso próximamente</button>
+      <button class="transaction-type" type="button" disabled>Transferencia próximamente</button>
     </div>
-  </div>
+
+    <label class="form-label" for="transaction-account">Cuenta</label>
+    <select
+      id="transaction-account"
+      v-model="form.accountId"
+      class="form-select mb-3"
+      required
+      :disabled="loadingAccounts || accounts.length === 0"
+    >
+      <option value="" disabled>
+        {{ loadingAccounts ? 'Cargando cuentas…' : 'Selecciona una cuenta' }}
+      </option>
+      <option v-for="account in accounts" :key="account.id" :value="account.id">
+        {{ account.name }} — {{ account.currency }}
+      </option>
+    </select>
+
+    <label class="form-label" for="transaction-amount">Monto</label>
+    <input
+      id="transaction-amount"
+      v-model="form.amount"
+      class="form-control mb-3"
+      type="number"
+      min="0.01"
+      step="0.01"
+      inputmode="decimal"
+      placeholder="0"
+      required
+    />
+
+    <label class="form-label" for="transaction-date">Fecha</label>
+    <input id="transaction-date" v-model="form.occurredOn" class="form-control mb-3" type="date" required />
+
+    <label class="form-label" for="transaction-description">Descripción</label>
+    <textarea
+      id="transaction-description"
+      v-model.trim="form.description"
+      class="form-control mb-3"
+      maxlength="255"
+      placeholder="Ej. Pago de nómina"
+      rows="3"
+    />
+
+    <p v-if="accounts.length === 0 && !loadingAccounts" class="text-muted">
+      Crea una cuenta antes de registrar un ingreso.
+    </p>
+    <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
+
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-outline-secondary w-100" type="button" @click="dialog.close()">Cancelar</button>
+      <button class="btn btn-primary w-100" type="submit" :disabled="!canSubmit">
+        {{ loading ? 'Guardando…' : 'Guardar ingreso' }}
+      </button>
+    </div>
+  </form>
 </template>
 
 <style scoped>
-.content-container {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
+.transaction-types {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(3, 1fr);
 }
 
-.transactionForm-container {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-
-#transactionForm {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.transactionForm-body {
-  overflow-y: scroll;
-  flex-grow: 1;
-}
-
-.transactionType-container {
-  width: 100%;
-  display: flex;
-  flex-grow: 1;
+.transaction-type {
+  border: 1px solid #dfe3eb;
+  border-radius: 0.75rem;
+  background: #f8f9fb;
+  color: #6b7280;
+  font-size: 0.75rem;
+  min-height: 3.5rem;
   padding: 0.5rem;
-  background-color: white;
-  border-radius: 1.5rem;
-  box-shadow: 0 0 2rem rgb(232, 232, 232);
 }
 
-.transactionType-item {
-  padding: 0.75rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  border-radius: 1.5rem;
-}
-
-.active {
-  border: 1px solid green;
-  font-weight: bold;
-}
-
-.transactionAccount-container {
-  width: 100%;
-  display: flex;
-  flex-grow: 1;
-  background-color: white;
-  border-radius: 1rem;
-  box-shadow: 0 0 2rem rgb(232, 232, 232);
-}
-
-.transactionForm-footer {
-  width: 100%;
-  display: flex;
+.transaction-type--active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
 }
 </style>

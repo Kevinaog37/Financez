@@ -1,7 +1,11 @@
 <?php
-namespace App\Services;
+
+namespace App\Services\Transactions;
+
+use App\Models\Transaction;
 use App\Models\User;
 
-interface IUserService{
-    public function get(user $user);
+interface ITransactionService
+{
+    public function recordIncome(User $user, array $data): Transaction;
 }

@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Services\Auth\AuthService;
 use App\Services\Auth\IAuthService;
+use App\Services\Accounts\AccountService;
+use App\Services\Accounts\IAccountService;
+use App\Services\Transactions\ITransactionService;
+use App\Services\Transactions\TransactionService;
 use Illuminate\Support\ServiceProvider;
 use App\Services\User\IUserService;
 use App\Services\User\UserService;
@@ -18,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
         //
         $this->app->bind(IUserService::class, UserService::class);
         $this->app->bind(IAuthService::class, AuthService::class);
+        $this->app->bind(IAccountService::class, AccountService::class);
+        $this->app->bind(ITransactionService::class, TransactionService::class);
     }
 
     /**
@@ -25,6 +31,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->loadMigrationsFrom(database_path('migrations/custom'));
     }
 }
